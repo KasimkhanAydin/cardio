@@ -1,58 +1,80 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# КардиоКП
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Справочник клинических протоколов МЗ РК по кардиологии и нормативных правовых актов для врачей.
+Протоколы собираются с сайтов-источников автоматически, вручную ничего не загружается.
 
-## About Laravel
+**Стек:** Laravel 13 · PHP 8.3 · PostgreSQL 17 · Redis · Meilisearch · Docker.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Этапы
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| # | Что | Статус |
+|---|-----|--------|
+| 1 | Docker-окружение, схема БД, модели, справочники | ✅ |
+| 2 | Сборщики: kazcts.kz, endovascular.kz, emdel.kz; версии протоколов | ⏳ |
+| 3 | Поиск (Meilisearch, синонимы, фильтры) | |
+| 4 | Вёрстка страниц по дизайну, PWA | |
+| 5 | Калькуляторы и раздел НПА (Әділет) | |
+| 6 | Мониторинг сборов (Filament), оповещения, деплой | |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Запуск в WSL
 
-## Learning Laravel
+Нужны Docker и (по желанию) `make`: `sudo apt install make`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### С make
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+make install   # .env, сборка образа, composer install, ключ, миграции и справочники
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Откройте http://localhost:8080. Это временная страница статуса: все сервисы должны быть «OK».
 
-## Contributing
+### Без make
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+docker compose restart queue scheduler
+```
 
-## Code of Conduct
+> Если ваш UID в WSL не 1000 (проверить: `id -u`), запускайте сборку так:
+> `UID=$(id -u) GID=$(id -g) docker compose up -d --build`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Повседневные команды
 
-## Security Vulnerabilities
+| Что | make | без make |
+|---|---|---|
+| Запустить | `make up` | `docker compose up -d` |
+| Остановить | `make down` | `docker compose down` |
+| Тесты | `make test` | `docker compose exec app php artisan test` |
+| Новые миграции | `make migrate` | `docker compose exec app php artisan migrate` |
+| База с нуля | `make fresh` | `docker compose exec app php artisan migrate:fresh --seed` |
+| Консоль в контейнере | `make shell` | `docker compose exec app bash` |
+| Логи очереди | `make logs` | `docker compose logs -f queue scheduler` |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+После изменения кода, который выполняется в фоне (сборщики), перезапустите очередь: `make restart`.
 
-## License
+## Сервисы
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Сервис | Адрес снаружи | Зачем |
+|---|---|---|
+| nginx | http://localhost:8080 | сайт |
+| postgres | localhost:54320 (cardio / secret) | база данных |
+| meilisearch | http://localhost:7700 | поиск (этап 3) |
+| redis | только внутри Docker | очереди и кэш |
+| queue | — | фоновая обработка документов |
+| scheduler | — | ежедневный запуск сбора |
+
+## Устройство данных
+
+- `sources` — сайты-источники. Справочник в `database/seeders/SourceSeeder.php`.
+- `source_items` — каждая найденная на сайте ссылка: так видно, что документ изменился или пропал.
+- `protocols` — карточка протокола (одна на протокол, даже если он есть на нескольких сайтах).
+- `protocol_versions` — конкретные документы из источников; актуальная версия — `protocols.current_version_id`.
+- `nosology_groups` — каталог нозологий с префиксами МКБ-10 для автоматической привязки.
+- `icd_codes`, `legal_acts`, `search_synonyms`, `scrape_runs` — коды МКБ, НПА, словарь сокращений, журнал сборов.
+
+Каталог нозологий и словарь сокращений (`NosologyGroupSeeder`, `SearchSynonymSeeder`) стоит один раз
+показать практикующему кардиологу.
