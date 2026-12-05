@@ -13,6 +13,9 @@
             @if ($protocol->year)<span>Год: <b class="num">{{ $protocol->year }}</b></span>@endif
             @if ($protocol->currentVersion?->source)<span>Источник: {{ $protocol->currentVersion->source->name }}</span>@endif
         </p>
+        @if ($protocol->search_snippet)
+            <p class="snippet">{!! \App\Support\Highlight::html($protocol->search_snippet) !!}</p>
+        @endif
         @if (! $protocol->isActive() && $protocol->supersededBy)
             <a class="newer" href="{{ route('protocols.show', $protocol->supersededBy) }}">есть новая версия{{ $protocol->supersededBy->year ? ' ('.$protocol->supersededBy->year.')' : '' }} →</a>
         @endif

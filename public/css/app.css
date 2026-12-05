@@ -488,6 +488,22 @@ input[type=checkbox], input[type=radio] { accent-color: var(--ac); width: 18px; 
 .table td { padding: 14px 16px; border-bottom: 1px solid var(--bd); vertical-align: top; }
 .table tr:last-child td { border-bottom: 0; }
 
+/* Фрагмент текста в результатах поиска */
+.result .snippet { margin: 0; font-size: 15px; line-height: 1.55; color: var(--tx2); }
+mark { background: var(--oldb); color: var(--tx); padding: 0 2px; border-radius: 3px; }
+
+/* Подсказки под строкой поиска */
+form.sf, form.hero-search { position: relative; }
+.suggest {
+  position: absolute; z-index: 45; top: calc(100% + 6px); left: 0; right: 0; max-height: 60vh; overflow-y: auto;
+  margin: 0; padding: 6px; list-style: none; text-align: left;
+  background: var(--sf); border: 1px solid var(--bd2); border-radius: 12px; box-shadow: 0 12px 32px rgba(16,32,43,.16);
+}
+.suggest a { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 9px; color: var(--tx); text-decoration: none; }
+.suggest a span { font-size: 13px; color: var(--tx3); }
+.suggest a:hover, .suggest a[aria-selected="true"] { background: var(--act); text-decoration: none; }
+.suggest .all { color: var(--ac); font-weight: 500; }
+
 /* Всплывающее сообщение */
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px);

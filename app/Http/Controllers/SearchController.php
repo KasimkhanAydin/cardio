@@ -64,6 +64,7 @@ class SearchController extends Controller
             'types' => collect([ProtocolType::DiagnosisTreatment, ProtocolType::Intervention, ProtocolType::Rehabilitation]),
             'years' => [(string) $year, (string) ($year - 1), (string) ($year - 2)],
             'suggestions' => $filters['q'] !== '' ? $search->suggestions($filters['q']) : collect(),
+            'fullText' => $search->lastUsedMeili(), // вычисляется после 'protocols' выше
         ]);
     }
 }

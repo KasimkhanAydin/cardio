@@ -6,7 +6,7 @@ GID := $(shell id -g)
 DC  := UID=$(UID) GID=$(GID) docker compose
 APP := $(DC) exec app
 
-.PHONY: up down build restart install migrate fresh test shell logs demo demo-remove samples scrape
+.PHONY: up down build restart install migrate fresh test shell logs demo demo-remove samples scrape search-index
 
 up:          ## Запустить все контейнеры
 	$(DC) up -d
@@ -32,6 +32,7 @@ install:     ## Первая установка: .env, зависимости, �
 	$(APP) php artisan key:generate
 	$(APP) php artisan migrate --seed --force
 	$(DC) up -d
+	-$(APP) php artisan cardio:search-index
 
 migrate:     ## Применить новые миграции
 	$(APP) php artisan migrate
@@ -44,6 +45,9 @@ demo:        ## Добавить демо-протоколы (пока сбор�
 
 demo-remove: ## Удалить демо-протоколы
 	$(APP) php artisan cardio:demo --remove
+
+search-index: ## Пересобрать поисковый индекс Meilisearch
+	$(APP) php artisan cardio:search-index
 
 scrape:      ## Собрать протоколы со всех источников сейчас (с выводом хода работы)
 	$(APP) php artisan cardio:scrape --sync

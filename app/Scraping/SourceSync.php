@@ -10,6 +10,7 @@ use App\Models\ScrapeRun;
 use App\Models\Source;
 use App\Models\SourceItem;
 use App\Scraping\Contracts\SourceDriver;
+use App\Search\ProtocolIndex;
 use App\Support\Alerts;
 use Illuminate\Support\Carbon;
 use RuntimeException;
@@ -110,6 +111,10 @@ class SourceSync
             'last_status' => $run->status,
             'last_success_at' => $run->status === ScrapeRunStatus::Failed ? $source->last_success_at : $run->finished_at,
         ])->save();
+
+        if ($run->status !== ScrapeRunStatus::Failed) {
+            app(ProtocolIndex::class)->rebuild(); // поиск видит новые и изменённые протоколы
+        }
 
         if ($run->status !== ScrapeRunStatus::Success) {
             Alerts::send("сбор {$source->name}: {$run->status->label()}. Найдено {$run->found}, ошибок {$run->failed}. ".($run->error ?? ''));

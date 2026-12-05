@@ -60,6 +60,79 @@
     if (input && input.offsetParent !== null) { e.preventDefault(); input.focus(); input.select(); }
   });
 
+  /* ---------- Подсказки под строкой поиска ---------- */
+  $$('input[data-suggest]').forEach(function (input) {
+    var form = input.form;
+    if (!form || !window.CARDIO_SUGGEST_URL) return;
+    var list = document.createElement('ul');
+    list.className = 'suggest';
+    list.id = 'suggest-' + input.id;
+    list.setAttribute('role', 'listbox');
+    list.hidden = true;
+    form.appendChild(list);
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', list.id);
+    input.setAttribute('aria-expanded', 'false');
+
+    var timer, seq = 0, active = -1;
+    function close() { list.hidden = true; active = -1; input.setAttribute('aria-expanded', 'false'); }
+    function links() { return $$('a', list); }
+    function mark(i) {
+      var all = links();
+      all.forEach(function (a, j) { a.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+      active = i;
+    }
+    function render(items, q) {
+      list.innerHTML = '';
+      if (!items.length) { close(); return; }
+      items.forEach(function (it) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = it.url;
+        a.setAttribute('role', 'option');
+        a.textContent = it.title;
+        var meta = document.createElement('span');
+        meta.textContent = it.meta;
+        a.appendChild(meta);
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+      var li = document.createElement('li');
+      var all = document.createElement('a');
+      all.className = 'all';
+      all.href = form.action + '?q=' + encodeURIComponent(q);
+      all.setAttribute('role', 'option');
+      all.textContent = 'Все результаты по запросу «' + q + '»';
+      li.appendChild(all);
+      list.appendChild(li);
+      list.hidden = false;
+      active = -1;
+      input.setAttribute('aria-expanded', 'true');
+    }
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      var q = input.value.trim();
+      if (q.length < 2) { close(); return; }
+      timer = setTimeout(function () {
+        var my = ++seq;
+        fetch(window.CARDIO_SUGGEST_URL + '?q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.ok ? r.json() : { items: [] }; })
+          .then(function (data) { if (my === seq) render(data.items || [], q); })
+          .catch(function () { close(); });
+      }, 180);
+    });
+    input.addEventListener('keydown', function (e) {
+      var all = links();
+      if (list.hidden || !all.length) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); mark((active + 1) % all.length); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); mark((active - 1 + all.length) % all.length); }
+      else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); window.location.href = all[active].href; }
+      else if (e.key === 'Escape') { close(); }
+    });
+    document.addEventListener('click', function (e) { if (!form.contains(e.target)) close(); });
+  });
+
   /* ---------- Избранное (localStorage, без входа) ---------- */
   function favList() {
     try { var v = JSON.parse(store('favorites') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }

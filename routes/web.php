@@ -9,11 +9,13 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProtocolController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\StatusController;
+use App\Http\Controllers\SuggestController;
 use App\Http\Controllers\UpdatesController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/search', SearchController::class)->name('search');
+Route::get('/search/suggest', SuggestController::class)->middleware('throttle:120,1')->name('search.suggest');
 Route::get('/catalog', CatalogController::class)->name('catalog');
 Route::get('/protocols/{protocol:slug}', [ProtocolController::class, 'show'])->name('protocols.show');
 Route::get('/npa', [LegalActController::class, 'index'])->name('npa.index');
