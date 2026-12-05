@@ -8,7 +8,7 @@
         <form role="search" action="{{ route('search') }}" method="get" class="hero-search">
             <x-icon name="search" />
             <label for="q" class="sr-only">Поиск клинического протокола</label>
-            <input id="q" name="q" type="search" placeholder="Болезнь, код МКБ или сокращение" autocomplete="off">
+            <input id="q" name="q" type="search" placeholder="Болезнь, код МКБ или сокращение" autocomplete="off" data-suggest>
             <button type="submit" class="btn btn-primary">Найти</button>
         </form>
         <div class="quick">

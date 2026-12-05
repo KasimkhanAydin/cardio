@@ -26,7 +26,12 @@ return [
     | Meilisearch — для проверки на странице статуса. На этапе 3 поиск подключится через Laravel Scout.
     */
     'meilisearch' => [
+        // false — поиск только по базе данных (так работают тесты).
+        'enabled' => (bool) env('MEILISEARCH_ENABLED', true),
         'host' => env('MEILISEARCH_HOST', 'http://meilisearch:7700'),
+        'key' => env('MEILISEARCH_KEY'),
+        'index' => env('MEILISEARCH_INDEX', 'protocols'),
+        'timeout' => (int) env('MEILISEARCH_TIMEOUT', 5),
     ],
 
     /*

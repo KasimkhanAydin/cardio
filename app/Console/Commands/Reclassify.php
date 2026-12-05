@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Protocol;
 use App\Scraping\ProtocolImporter;
+use App\Search\ProtocolIndex;
 use Illuminate\Console\Command;
 
 class Reclassify extends Command
@@ -12,7 +13,7 @@ class Reclassify extends Command
 
     protected $description = 'Заново разложить протоколы по нозологиям (после правки каталога или правил)';
 
-    public function handle(ProtocolImporter $importer): int
+    public function handle(ProtocolImporter $importer, ProtocolIndex $index): int
     {
         $changed = 0;
         $protocols = Protocol::query()->where('is_demo', false)->with('icdCodes', 'nosologyGroup')->get();
@@ -26,6 +27,9 @@ class Reclassify extends Command
             }
         }
 
+        if ($changed > 0) {
+            $index->rebuild();
+        }
         $this->info("Проверено {$protocols->count()}, перенесено {$changed}.");
 
         return self::SUCCESS;

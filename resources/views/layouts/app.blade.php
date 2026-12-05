@@ -37,6 +37,7 @@
     @include('partials.footer')
     @include('partials.tabbar', ['active' => $tab ?? null])
 
+    <script>window.CARDIO_SUGGEST_URL = @json(route('search.suggest'));</script>
     <script src="{{ asset('js/app.js') }}?v={{ @filemtime(public_path('js/app.js')) }}" defer></script>
 </body>
 </html>

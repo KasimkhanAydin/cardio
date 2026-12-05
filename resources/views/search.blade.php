@@ -26,6 +26,8 @@
                 <p class="page-lead">Включая протоколы с кодом МКБ-10 {{ $meaning['icd'] }}</p>
             @elseif ($q === '')
                 <p class="page-lead">Введите болезнь, код МКБ-10 или сокращение — или выберите фильтры.</p>
+            @elseif ($fullText)
+                <p class="page-lead">Поиск по названиям и полному тексту протоколов, с учётом опечаток.</p>
             @endif
         </div>
         <nav class="tabs" aria-label="Тип документа">
@@ -38,7 +40,7 @@
     <form role="search" action="{{ route('search') }}" method="get" class="sf only-mobile" style="margin-bottom:16px;height:48px;background:var(--sf)">
         <x-icon name="search" />
         <label for="mq" class="sr-only">Поиск протокола</label>
-        <input id="mq" name="q" type="search" value="{{ $q }}" placeholder="Болезнь, код МКБ или сокращение">
+        <input id="mq" name="q" type="search" value="{{ $q }}" placeholder="Болезнь, код МКБ или сокращение" autocomplete="off" data-suggest>
         @if ($tab === 'npa')<input type="hidden" name="tab" value="npa">@endif
     </form>
 

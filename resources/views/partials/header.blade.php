@@ -9,7 +9,7 @@
             <form role="search" action="{{ route('search') }}" method="get" class="sf">
                 <x-icon name="search" />
                 <label for="hq" class="sr-only">Поиск протокола</label>
-                <input id="hq" name="q" type="search" value="{{ request('q') }}" placeholder="Болезнь, код МКБ или сокращение" data-hotkey="/">
+                <input id="hq" name="q" type="search" value="{{ request('q') }}" placeholder="Болезнь, код МКБ или сокращение" data-hotkey="/" autocomplete="off" data-suggest>
                 <kbd class="kbd" aria-hidden="true">/</kbd>
             </form>
         @endif
