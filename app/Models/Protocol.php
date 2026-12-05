@@ -34,6 +34,7 @@ class Protocol extends Model
             'approved_at' => 'date',
             'first_seen_at' => 'datetime',
             'last_checked_at' => 'datetime',
+            'is_demo' => 'boolean',
         ];
     }
 
@@ -62,6 +63,18 @@ class Protocol extends Model
         return $this->belongsTo(ProtocolVersion::class, 'current_version_id');
     }
 
+    /** Протокол, который заменил этот (у устаревших). */
+    public function supersededBy(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'superseded_by_id');
+    }
+
+    /** Устаревшие протоколы, которые заменил этот. */
+    public function supersedes(): HasMany
+    {
+        return $this->hasMany(self::class, 'superseded_by_id');
+    }
+
     public function icdCodes(): BelongsToMany
     {
         return $this->belongsToMany(IcdCode::class);
@@ -80,6 +93,15 @@ class Protocol extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('status', ProtocolStatus::Active->value);
+    }
+
+    /** Коды МКБ одной строкой: «I48.0, I48.1, I48.9». */
+    public function icdLine(int $limit = 6): string
+    {
+        $codes = $this->icdCodes->pluck('code')->sort()->values();
+        $line = $codes->take($limit)->implode(', ');
+
+        return $codes->count() > $limit ? $line.' …' : $line;
     }
 
     public function isActive(): bool

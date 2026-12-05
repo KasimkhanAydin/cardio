@@ -112,12 +112,14 @@ class NosologyGroupSeeder extends Seeder
             ],
             [
                 'slug' => 'interventions', 'name' => 'Интервенции и кардиохирургия', 'short_name' => 'Вмешательства',
+                'description' => 'ЧКВ · аблация · имплантация устройств',
                 'icd_prefixes' => [],
                 'keywords' => ['вмешательств', 'имплантац', 'аблац', 'шунтирован', 'транскатетер', 'коронароангиограф', 'трансплантац', 'экмо'],
                 'show_on_home' => true,
             ],
             [
                 'slug' => 'rehabilitation', 'name' => 'Кардиореабилитация', 'short_name' => 'Реабилитация',
+                'description' => 'После ОКС и вмешательств',
                 'icd_prefixes' => [],
                 'keywords' => ['реабилитац'],
                 'show_on_home' => true,

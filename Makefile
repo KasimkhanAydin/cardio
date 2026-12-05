@@ -6,7 +6,7 @@ GID := $(shell id -g)
 DC  := UID=$(UID) GID=$(GID) docker compose
 APP := $(DC) exec app
 
-.PHONY: up down build restart install migrate fresh test shell logs
+.PHONY: up down build restart install migrate fresh test shell logs demo demo-remove samples
 
 up:          ## Запустить все контейнеры
 	$(DC) up -d
@@ -38,6 +38,15 @@ migrate:     ## Применить новые миграции
 
 fresh:       ## Пересоздать базу с нуля и заполнить справочники
 	$(APP) php artisan migrate:fresh --seed
+
+demo:        ## Добавить демо-протоколы (пока сборщики не подключены)
+	$(APP) php artisan cardio:demo
+
+demo-remove: ## Удалить демо-протоколы
+	$(APP) php artisan cardio:demo --remove
+
+samples:     ## Скачать образцы страниц источников в samples/ (для этапа 2)
+	$(APP) php artisan cardio:fetch-samples
 
 test:        ## Запустить тесты
 	$(APP) php artisan test

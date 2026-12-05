@@ -1,0 +1,93 @@
+[
+    {
+        "source": "kazcts",
+        "kind": "list",
+        "url": "https://kazcts.kz/ru/npa-kp",
+        "file": "kazcts/list-1.html",
+        "content_type": "text/html; charset=UTF-8"
+    },
+    {
+        "source": "kazcts",
+        "kind": "item",
+        "url": "https://kazcts.kz/storage/app/media/NPA_KP/62-s-prilozheniem.pdf",
+        "file": "kazcts/item-1-62-s-prilozheniempdf.pdf",
+        "content_type": "application/pdf"
+    },
+    {
+        "source": "kazcts",
+        "kind": "item",
+        "url": "https://kazcts.kz/storage/app/media/NPA_KP/647.pdf",
+        "file": "kazcts/item-2-647pdf.pdf",
+        "content_type": "application/pdf"
+    },
+    {
+        "source": "kazcts",
+        "kind": "item",
+        "url": "https://kazcts.kz/storage/app/media/NPA_KP/746.pdf",
+        "file": "kazcts/item-3-746pdf.pdf",
+        "content_type": "application/pdf"
+    },
+    {
+        "source": "endovascular",
+        "kind": "list",
+        "url": "https://endovascular.kz/ru/",
+        "file": "endovascular/list-1.html",
+        "content_type": "text/html; charset=UTF-8"
+    },
+    {
+        "source": "endovascular",
+        "kind": "list",
+        "url": "https://endovascular.kz/ru/rekomendatsii/klinicheskie-protokoly-mz-rk/",
+        "file": "endovascular/list-2.html",
+        "content_type": "text/html; charset=UTF-8"
+    },
+    {
+        "source": "endovascular",
+        "kind": "item",
+        "url": "https://endovascular.kz/ru/rekomendatsii/klinicheskie-protokoly-mz-rk/ibs-stabilnaya-stenokardiya-napryazheniya/",
+        "file": "endovascular/item-1-ibs-stabilnaya-stenokardiya-napryazheniya.html",
+        "content_type": "text/html; charset=UTF-8"
+    },
+    {
+        "source": "endovascular",
+        "kind": "item",
+        "url": "https://endovascular.kz/ru/rekomendatsii/klinicheskie-protokoly-mz-rk/ostryj-koronarnyj-sindrom-bez-pod-ema-segmenta-st/",
+        "file": "endovascular/item-2-ostryj-koronarnyj-sindrom-bez-pod-ema-segmenta-st.html",
+        "content_type": "text/html; charset=UTF-8"
+    },
+    {
+        "source": "endovascular",
+        "kind": "item",
+        "url": "https://endovascular.kz/ru/rekomendatsii/klinicheskie-protokoly-mz-rk/reabilitatsiya-podderzhivayushchaya/",
+        "file": "endovascular/item-3-reabilitatsiya-podderzhivayushchaya.html",
+        "content_type": "text/html; charset=UTF-8"
+    },
+    {
+        "source": "emdel",
+        "kind": "list",
+        "url": "https://emdel.kz/protocols/",
+        "file": "emdel/list-1.html",
+        "content_type": "text/html"
+    },
+    {
+        "source": "emdel",
+        "kind": "item",
+        "url": "https://emdel.kz/protocols/view/?slug=hellp-%D1%81%D0%B8%D0%BD%D0%B4%D1%80%D0%BE%D0%BC-17522",
+        "file": "emdel/item-1-view.html",
+        "content_type": "text/html"
+    },
+    {
+        "source": "emdel",
+        "kind": "item",
+        "url": "https://emdel.kz/protocols/view/?slug=%D0%B0%D0%B1%D0%B4%D0%BE%D0%BC%D0%B8%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F-%D1%82%D1%80%D0%B0%D0%B2%D0%BC%D0%B0-15016",
+        "file": "emdel/item-2-view.html",
+        "content_type": "text/html"
+    },
+    {
+        "source": "emdel",
+        "kind": "item",
+        "url": "https://emdel.kz/protocols/view/?slug=%D0%B0%D0%B1%D1%81%D1%86%D0%B5%D1%81%D1%81-%D0%BA%D0%BE%D0%B6%D0%B8-%D1%84%D1%83%D1%80%D1%83%D0%BD%D0%BA%D1%83%D0%BB-%D0%B8-%D0%BA%D0%B0%D1%80%D0%B1%D1%83%D0%BD%D0%BA%D1%83%D0%BB-%D0%B4%D1%80%D1%83%D0%B3%D0%B8%D1%85-%D0%BB%D0%BE%D0%BA%D0%B0%D0%BB%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D0%B9-16130",
+        "file": "emdel/item-3-view.html",
+        "content_type": "text/html"
+    }
+]
