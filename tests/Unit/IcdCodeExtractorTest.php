@@ -21,6 +21,12 @@ class IcdCodeExtractorTest extends TestCase
         $this->assertSame(['J18.9'], IcdCodeExtractor::extract('ПАРАГРАФ1 I480 и AB12 нет, а J18.9 есть'));
     }
 
+    public function test_accepts_space_after_letter_i(): void
+    {
+        $this->assertSame(['I20.0', 'I21.4', 'I21.9'], IcdCodeExtractor::extract('I20.0 Нестабильная стенокардия I21.4 … I 21.9 Острый инфаркт'));
+        $this->assertSame([], IcdCodeExtractor::extract('В 20 минут, С 12 лет'));
+    }
+
     public function test_removes_duplicates(): void
     {
         $this->assertSame(['I50'], IcdCodeExtractor::extract('I50, I50; (I50)'));

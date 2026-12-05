@@ -28,7 +28,7 @@ services:
   queue:
     <<: *app
     pull_policy: never   # использует образ, собранный для app
-    command: php artisan queue:work redis --queue=scrape,default --tries=3 --timeout=600 --sleep=3
+    command: php artisan queue:work redis --queue=scrape,default --tries=1 --timeout=3600 --sleep=3
 
   # Планировщик: запускает ежедневный сбор протоколов.
   scheduler:

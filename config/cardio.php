@@ -34,4 +34,40 @@ return [
     */
     'feedback_email' => env('CARDIO_FEEDBACK_EMAIL', 'feedback@example.kz'),
 
+    /*
+    | Сборщики: ключ sources.driver → класс драйвера.
+    */
+    'drivers' => [
+        'kazcts' => App\Scraping\Drivers\KazctsDriver::class,
+        'endovascular' => App\Scraping\Drivers\EndovascularDriver::class,
+        'emdel' => App\Scraping\Drivers\EmdelDriver::class,
+    ],
+
+    'scrape' => [
+        // Во сколько каждый день проверять источники (по времени APP_DISPLAY_TIMEZONE).
+        'daily_at' => env('CARDIO_SCRAPE_AT', '03:00'),
+        // Пауза между запросами к одному сайту, мс — чтобы не нагружать чужие серверы.
+        'delay_ms' => (int) env('CARDIO_SCRAPE_DELAY_MS', 700),
+        'timeout' => (int) env('CARDIO_SCRAPE_TIMEOUT', 60),
+        'user_agent' => env('CARDIO_SCRAPE_USER_AGENT', 'KardioKP/1.0 (+справочник клинических протоколов)'),
+        // Распознавание сканов PDF (tesseract). Около 3 секунд на страницу.
+        'ocr' => (bool) env('CARDIO_OCR', true),
+        'ocr_lang' => env('CARDIO_OCR_LANG', 'rus'),
+        'ocr_max_pages' => (int) env('CARDIO_OCR_MAX_PAGES', 150),
+        // Источники, где все документы — кардиологические (без фильтра по МКБ).
+        'cardiology_only_sources' => ['kazcts', 'endovascular'],
+        // Специальности, по которым берём протоколы с emdel.kz.
+        'emdel_specialties' => ['Кардиология', 'Кардиохирургия', 'Детская кардиология'],
+        // Если найдено меньше этой доли от прошлого раза — не помечаем документы пропавшими (сайт мог сломаться).
+        'missing_guard' => 0.5,
+    ],
+
+    /*
+    | Оповещения о сбоях сборщиков в Telegram. Пусто — только запись в лог.
+    */
+    'alerts' => [
+        'telegram_bot_token' => env('CARDIO_ALERT_TELEGRAM_TOKEN'),
+        'telegram_chat_id' => env('CARDIO_ALERT_TELEGRAM_CHAT'),
+    ],
+
 ];

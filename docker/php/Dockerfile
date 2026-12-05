@@ -1,4 +1,4 @@
-# PHP-FPM для КардиоКП: Laravel + PostgreSQL + Redis + чтение PDF (poppler).
+# PHP-FPM для КардиоКП: Laravel + PostgreSQL + Redis + чтение PDF (poppler) и распознавание сканов (tesseract).
 FROM php:8.4-fpm-bookworm
 
 # UID/GID пользователя WSL, чтобы файлы, созданные в контейнере
@@ -10,7 +10,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         git unzip curl ca-certificates \
         libpq-dev libicu-dev libzip-dev \
-        poppler-utils \
+        poppler-utils tesseract-ocr tesseract-ocr-rus \
     && docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql intl zip pcntl bcmath opcache \
     && pecl install redis \
     && docker-php-ext-enable redis \

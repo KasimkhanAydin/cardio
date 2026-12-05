@@ -17,7 +17,7 @@ namespace App\Support;
 final class ProtocolText
 {
     /**
-     * @return list<array{id: string, number: int, title: string, blocks: list<array{type: string, text?: string, items?: list<string>}>}>
+     * @return list<array{id: string, number: int, num: string, title: string, display: string, blocks: list<array{type: string, text?: string, items?: list<string>}>}>
      */
     public static function sections(?string $text): array
     {
@@ -48,7 +48,11 @@ final class ProtocolText
                 $sections[] = $current;
             }
             $n = count($sections) + 1;
-            $current = ['id' => 'section-'.$n, 'number' => $n, 'title' => $title, 'blocks' => []];
+            // Если у раздела в документе свой номер («9. Диагностика», «II. Методы»), показываем его, а не наш.
+            [$num, $display] = preg_match('/^((?:\d{1,2}|[IVX]{1,4})(?:\.\d{1,2})?)\.?\s+(.+)$/u', $title, $m)
+                ? [$m[1], $m[2]]
+                : [(string) $n, $title];
+            $current = ['id' => 'section-'.$n, 'number' => $n, 'num' => $num, 'title' => $title, 'display' => $display, 'blocks' => []];
         };
 
         foreach (explode("\n", $text) as $rawLine) {

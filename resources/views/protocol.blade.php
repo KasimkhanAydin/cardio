@@ -85,7 +85,7 @@
                     <p class="cap" style="margin-left:12px">Содержание</p>
                     <ol>
                         @foreach ($sections as $i => $s)
-                            <li><a href="#{{ $s['id'] }}" @class(['is-current' => $i === 0])><span class="n">{{ $s['number'] }}</span>{{ $s['title'] }}</a></li>
+                            <li><a href="#{{ $s['id'] }}" @class(['is-current' => $i === 0])><span class="n">{{ $s['num'] }}</span>{{ $s['display'] }}</a></li>
                         @endforeach
                     </ol>
                     <div class="extra">
@@ -99,7 +99,7 @@
                 <label class="sr-only" for="toc-select">Содержание</label>
                 <select id="toc-select" class="select" data-toc-select>
                     @foreach ($sections as $s)
-                        <option value="{{ $s['id'] }}">Содержание: {{ $s['title'] }}</option>
+                        <option value="{{ $s['id'] }}">Содержание: {{ $s['display'] }}</option>
                     @endforeach
                 </select>
             </div>
@@ -108,7 +108,7 @@
         <article class="art">
             @forelse ($sections as $s)
                 <section id="{{ $s['id'] }}">
-                    <h2>{{ count($sections) > 1 ? $s['number'].'. ' : '' }}{{ $s['title'] }}</h2>
+                    <h2>{{ count($sections) > 1 ? $s['num'].'. ' : '' }}{{ $s['display'] }}</h2>
                     @foreach ($s['blocks'] as $b)
                         @if ($b['type'] === 'p')
                             <p>{{ $b['text'] }}</p>
@@ -166,7 +166,7 @@
                                 {{ $h['title'] }}
                             @endif
                         </span>
-                        @include('partials.status-badge', ['status' => $h['protocol']->status])
+                        @include('partials.status-badge', ['status' => $h['status']])
                     </li>
                 @endforeach
             </ol>

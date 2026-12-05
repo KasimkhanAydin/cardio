@@ -6,7 +6,7 @@ GID := $(shell id -g)
 DC  := UID=$(UID) GID=$(GID) docker compose
 APP := $(DC) exec app
 
-.PHONY: up down build restart install migrate fresh test shell logs demo demo-remove samples
+.PHONY: up down build restart install migrate fresh test shell logs demo demo-remove samples scrape
 
 up:          ## Запустить все контейнеры
 	$(DC) up -d
@@ -44,6 +44,9 @@ demo:        ## Добавить демо-протоколы (пока сбор�
 
 demo-remove: ## Удалить демо-протоколы
 	$(APP) php artisan cardio:demo --remove
+
+scrape:      ## Собрать протоколы со всех источников сейчас (с выводом хода работы)
+	$(APP) php artisan cardio:scrape --sync
 
 samples:     ## Скачать образцы страниц источников в samples/ (для этапа 2)
 	$(APP) php artisan cardio:fetch-samples
