@@ -11,7 +11,8 @@ class Scrape extends Command
 {
     protected $signature = 'cardio:scrape
         {sources?* : Коды источников (kazcts, endovascular, emdel). Без указания — все активные}
-        {--sync : Выполнить сразу в этой консоли, а не в фоновой очереди}';
+        {--sync : Выполнить сразу в этой консоли, а не в фоновой очереди}
+        {--force : Разобрать заново и неизменившиеся документы (после улучшения разборщиков; сканы распознаются снова)}';
 
     protected $description = 'Собрать протоколы и НПА с сайтов-источников';
 
@@ -33,14 +34,14 @@ class Scrape extends Command
 
         foreach ($sources as $source) {
             if (! $this->option('sync')) {
-                ScrapeSource::dispatch($source->id);
+                ScrapeSource::dispatch($source->id, (bool) $this->option('force'));
                 $this->line("В очереди: {$source->name}");
 
                 continue;
             }
 
             $this->info("== {$source->name}");
-            $run = $sync->run($source, fn (string $m) => $this->line($m));
+            $run = $sync->run($source, fn (string $m) => $this->line($m), (bool) $this->option('force'));
             $this->line(sprintf(
                 'Итог: %s · найдено %d · новых %d · обновлено %d · без изменений %d · пропало %d · ошибок %d%s',
                 $run->status->label(), $run->found, $run->created, $run->updated, $run->unchanged, $run->missing, $run->failed,

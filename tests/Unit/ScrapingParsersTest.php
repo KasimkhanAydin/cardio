@@ -108,6 +108,17 @@ class ScrapingParsersTest extends TestCase
         $this->assertSame(['type' => 'p', 'text' => 'МЗ РК кардиология.'], $sections[1]['blocks'][1]);
     }
 
+    public function test_pdf_numbered_and_wrapped_headings(): void
+    {
+        $text = PlainText::fromPdfText("9. ДИАГНОСТИКА И ЛЕЧЕНИЕ НА АМБУЛАТОРНОМ УРОВНЕ\nЖалобы.\n11. ДИАГНОСТИКА И ЛЕЧЕНИЕ НА ЭТАПЕ СКОРОЙ НЕОТЛОЖНОЙ\nПОМОЩИ\nосуществляется по стандартам.\n13. МЕДИЦИНСКАЯ РЕАБИЛИТАЦИЯ: смотрите Приложение 2.\n14.ПАЛЛИАТИВНАЯ ПОМОЩЬ: смотрите Приложение 3.");
+        $sections = ProtocolText::sections($text);
+
+        $this->assertSame(['9', '11', '13', '14'], array_column($sections, 'num'));
+        $this->assertSame('Диагностика и лечение на этапе скорой неотложной помощи', $sections[1]['display']);
+        $this->assertSame('Медицинская реабилитация', $sections[2]['display']);
+        $this->assertSame([['type' => 'p', 'text' => 'смотрите Приложение 2.']], $sections[2]['blocks']);
+    }
+
     public function test_legal_act_number_and_date(): void
     {
         $meta = LegalActMeta::parse(

@@ -102,9 +102,8 @@ class ProtocolImporter
             $version->save();
 
             $this->syncIcd($protocol, $cardioIcd);
-            if ($protocol->nosology_group_id === null) {
-                $protocol->nosology_group_id = $this->classify($parsed['title'], $parsed['type'], $cardioIcd)?->id;
-            }
+            $protocol->save();
+            $protocol->nosology_group_id = $this->classify($protocol->fresh('icdCodes'))?->id;
             $protocol->save();
 
             $this->refresh($protocol);
@@ -223,11 +222,57 @@ class ProtocolImporter
         $protocol->icdCodes()->syncWithoutDetaching($ids);
     }
 
-    private function classify(string $title, string $type, array $icd): ?NosologyGroup
+    /**
+     * Группа нозологий для карточки.
+     *  1. Реабилитация — всегда в «Кардиореабилитацию».
+     *  2. Слова из названия (каталог нозологий, поле keywords) надёжнее кодов МКБ:
+     *     в тексте протокола бывают коды сопутствующих болезней.
+     *     Если название подходит нескольким группам — между ними решают коды МКБ.
+     *  3. Без подходящих слов — по кодам МКБ (самая точная группа для каждого кода, побеждает частая).
+     *  4. Ничего не подошло: вмешательства — в «Интервенции и кардиохирургию».
+     */
+    public function classify(Protocol $protocol): ?NosologyGroup
     {
         $groups = NosologyGroup::query()->get();
+        $type = $protocol->type instanceof ProtocolType ? $protocol->type->value : (string) $protocol->type;
 
-        // По кодам МКБ: самая точная группа для каждого кода, побеждает самая частая.
+        if ($type === ProtocolType::Rehabilitation->value) {
+            return $groups->firstWhere('slug', 'rehabilitation');
+        }
+
+        $ranges = config('cardio.cardiology_icd_ranges');
+        $icd = $protocol->icdCodes->pluck('code')
+            ->filter(fn (string $c) => IcdCodeExtractor::isCardiology($c, $ranges))
+            ->values()->all();
+        $normalized = TitleNormalizer::normalize($protocol->title);
+
+        $byKeyword = $groups->filter(fn (NosologyGroup $g) => ! in_array($g->slug, ['rehabilitation', 'interventions'], true)
+            && collect($g->keywords ?? [])->contains(fn (string $k) => $this->containsWords($normalized, $k)));
+        $rootOf = fn (NosologyGroup $g) => $g->parent_id ?? $g->id;
+        $roots = $byKeyword->map($rootOf)->unique()->values();
+
+        // В каких группах искать по кодам МКБ: одна группа по названию — внутри неё, несколько — среди них.
+        $scope = $roots->isEmpty() ? $groups : $groups->filter(fn (NosologyGroup $g) => $roots->contains($rootOf($g)));
+        $byIcd = $this->voteByIcd($scope, $icd);
+
+        if ($roots->count() === 1) {
+            $root = $groups->firstWhere('id', $roots->first());
+            // Подгруппа: по словам названия, иначе по кодам внутри группы, иначе сама группа.
+            return $byKeyword->first(fn (NosologyGroup $g) => $g->parent_id === $root->id)
+                ?? ($byIcd && $rootOf($byIcd) === $root->id ? $byIcd : null)
+                ?? $root;
+        }
+
+        return $byIcd
+            ?? ($roots->isNotEmpty() ? $groups->firstWhere('id', $roots->first()) : null)
+            ?? ($type === ProtocolType::Intervention->value ? $groups->firstWhere('slug', 'interventions') : null);
+    }
+
+    /**
+     * @param  Collection<int, NosologyGroup>  $groups
+     */
+    private function voteByIcd(Collection $groups, array $icd): ?NosologyGroup
+    {
         $votes = [];
         foreach ($icd as $code) {
             $group = NosologyGroup::bestMatchForIcd($groups, $code);
@@ -235,25 +280,12 @@ class ProtocolImporter
                 $votes[$group->id] = ($votes[$group->id] ?? 0) + 1;
             }
         }
-        if ($votes !== []) {
-            arsort($votes);
-
-            return $groups->firstWhere('id', array_key_first($votes));
+        if ($votes === []) {
+            return null;
         }
+        arsort($votes);
 
-        // Без кодов — по словам в названии; вмешательства и реабилитация — в свои группы.
-        $normalized = TitleNormalizer::normalize($title);
-        $byKeyword = $groups->filter(fn (NosologyGroup $g) => collect($g->keywords ?? [])
-            ->contains(fn (string $k) => $this->containsWords($normalized, $k)))
-            ->sortByDesc(fn (NosologyGroup $g) => $g->parent_id !== null) // подгруппа точнее группы
-            ->first();
-
-        return $byKeyword
-            ?? match ($type) {
-                ProtocolType::Rehabilitation->value => $groups->firstWhere('slug', 'rehabilitation'),
-                ProtocolType::Intervention->value => $groups->firstWhere('slug', 'interventions'),
-                default => null,
-            };
+        return $groups->firstWhere('id', array_key_first($votes));
     }
 
     /** Каждое слово ключа (как начало слова) встречается в нормализованном названии. */

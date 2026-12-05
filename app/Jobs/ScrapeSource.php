@@ -21,7 +21,7 @@ class ScrapeSource implements ShouldBeUnique, ShouldQueue
 
     public int $uniqueFor = 3600;
 
-    public function __construct(public int $sourceId)
+    public function __construct(public int $sourceId, public bool $force = false)
     {
         $this->onQueue('scrape');
     }
@@ -35,7 +35,7 @@ class ScrapeSource implements ShouldBeUnique, ShouldQueue
     {
         $source = Source::query()->find($this->sourceId);
         if ($source && $source->is_active) {
-            $sync->run($source);
+            $sync->run($source, force: $this->force);
         }
     }
 }

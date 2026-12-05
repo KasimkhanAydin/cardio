@@ -102,6 +102,14 @@ docker compose exec app php artisan cardio:scrape        # в фоновую о�
 - **Оповещения** о сбоях — в лог и, если заданы `CARDIO_ALERT_TELEGRAM_TOKEN` и `CARDIO_ALERT_TELEGRAM_CHAT`, в Telegram.
 - Некардиологические документы отсеиваются по кодам МКБ (`cardiology_icd_ranges`) и словам из каталога нозологий.
 
+После улучшения разборщиков или каталога нозологий:
+
+```bash
+docker compose exec app php artisan db:seed             # обновить каталог нозологий и синонимы
+docker compose exec app php artisan cardio:reclassify   # заново разложить протоколы по нозологиям
+docker compose exec app php artisan cardio:scrape kazcts --sync --force   # разобрать документы заново
+```
+
 Новый источник: класс в `app/Scraping/Drivers`, строка в `config/cardio.php` (`drivers`) и запись в `SourceSeeder`.
 
 ## Страницы

@@ -28,8 +28,9 @@ class SourceSync
 
     /**
      * @param  (callable(string): void)|null  $progress  для вывода хода работы в консоль
+     * @param  bool  $force  разобрать заново и неизменившиеся документы (после улучшения разборщиков)
      */
-    public function run(Source $source, ?callable $progress = null): ScrapeRun
+    public function run(Source $source, ?callable $progress = null, bool $force = false): ScrapeRun
     {
         $say = $progress ?? fn (string $m) => null;
         $startedAt = now();
@@ -49,6 +50,9 @@ class SourceSync
             foreach ($driver->discover($source) as $doc) {
                 $run->found++;
                 $item = $this->touchItem($source, $doc, $startedAt);
+                if ($force) {
+                    $item->content_hash = null; // только в памяти: драйвер скачает и разберёт документ заново
+                }
 
                 try {
                     $fetched = $driver->fetch($source, $doc, $item);

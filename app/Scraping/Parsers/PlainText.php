@@ -15,11 +15,14 @@ final class PlainText
         $raw = str_replace(["\r\n", "\r", "\f"], ["\n", "\n", "\n"], $raw);
         $out = [];
         $paragraph = '';
+        $headingIndex = null; // индекс последнего заголовка в $out, если сразу за ним ещё не было текста
+        $headingRaw = '';
 
-        $flush = function () use (&$paragraph, &$out): void {
+        $flush = function () use (&$paragraph, &$out, &$headingIndex): void {
             if (trim($paragraph) !== '') {
                 $out[] = '';
                 $out[] = trim($paragraph);
+                $headingIndex = null;
             }
             $paragraph = '';
         };
@@ -33,17 +36,37 @@ final class PlainText
                 continue;
             }
 
-            if (self::looksLikeHeading($line)) {
+            if ($heading = self::headingParts($line)) {
+                [$head, $rest] = $heading;
                 $flush();
-                $out[] = '';
-                $out[] = '## '.ProtocolTitle::sentenceCase(rtrim($line, ':'));
+
+                // Заголовок, перенесённый на следующую строку («…СКОРОЙ НЕОТЛОЖНОЙ» / «ПОМОЩИ»), — продолжение предыдущего.
+                $continues = $headingIndex !== null
+                    && ! preg_match('/^(\d{1,2}|[IVX]{1,4})\.\s/u', $head)
+                    && ! str_ends_with($headingRaw, ':');
+
+                if ($continues) {
+                    $headingRaw .= ' '.$head;
+                    $out[$headingIndex] = '## '.ProtocolTitle::sentenceCase(rtrim($headingRaw, ':'));
+                } else {
+                    $headingRaw = $head;
+                    $out[] = '';
+                    $out[] = '## '.ProtocolTitle::sentenceCase(rtrim($head, ':'));
+                    $headingIndex = array_key_last($out);
+                }
+
+                if ($rest !== '') {
+                    $paragraph = $rest;
+                    $headingIndex = null;
+                }
 
                 continue;
             }
 
-            if (preg_match('/^[•●▪◦·\-–—]\s*(.+)$/u', $line, $m)) {
+            if (preg_match('/^[•●▪◦·\-–—\x{F0B7}\x{F0A7}]\s*(.+)$/u', $line, $m)) {
                 $flush();
                 $out[] = '- '.$m[1];
+                $headingIndex = null;
 
                 continue;
             }
@@ -63,6 +86,29 @@ final class PlainText
         $flush();
 
         return self::tidy(implode("\n", $out));
+    }
+
+    /**
+     * Строка-заголовок: «9. ДИАГНОСТИКА И ЛЕЧЕНИЕ», «I. ВВОДНАЯ ЧАСТЬ», «ПОКАЗАНИЯ К ГОСПИТАЛИЗАЦИИ»
+     * или «13. МЕДИЦИНСКАЯ РЕАБИЛИТАЦИЯ: смотрите Приложение 2» (тогда текст после двоеточия — абзац).
+     *
+     * @return array{0: string, 1: string}|null [заголовок, текст после него]
+     */
+    public static function headingParts(string $line): ?array
+    {
+        // «14.ПАЛЛИАТИВНАЯ» → «14. ПАЛЛИАТИВНАЯ»
+        $line = preg_replace('/^((?:\d{1,2}|[IVX]{1,4})\.)(?=\p{L})/u', '$1 ', $line);
+
+        $colon = mb_strpos($line, ':');
+        if ($colon !== false && $colon < mb_strlen($line) - 1) {
+            $head = trim(mb_substr($line, 0, $colon));
+            $rest = trim(mb_substr($line, $colon + 1));
+            if (self::looksLikeHeading($head)) {
+                return [$head, $rest];
+            }
+        }
+
+        return self::looksLikeHeading($line) ? [$line, ''] : null;
     }
 
     /** Короткая строка ЗАГЛАВНЫМИ буквами или «1. ВВОДНАЯ ЧАСТЬ» — заголовок раздела. */
