@@ -150,3 +150,7 @@ docker compose exec app php artisan cardio:scrape kazcts --sync --force   # ра
 
 Каталог нозологий и словарь сокращений (`NosologyGroupSeeder`, `SearchSynonymSeeder`) стоит один раз
 показать практикующему кардиологу.
+
+## Запуск на сервере
+
+См. [DEPLOY.md](DEPLOY.md): что купить, установка одной командой, обновление, резервные копии.

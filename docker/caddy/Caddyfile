@@ -1,0 +1,24 @@
+# SITE_ADDRESS: домен (cardio.kz — HTTPS выпустится сам) или ":80" (пока домена нет, работа по IP).
+{$SITE_ADDRESS::80} {
+	root * /var/www/html/public
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	@static path /css/* /js/* /favicon.ico /robots.txt
+	header @static Cache-Control "public, max-age=604800"
+
+	php_fastcgi app:9000
+	file_server
+
+	log {
+		output stdout
+		format console
+	}
+}

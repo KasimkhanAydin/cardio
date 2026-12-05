@@ -12,7 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // На сервере перед приложением стоит Caddy (HTTPS): доверяем его заголовкам X-Forwarded-*,
+        // иначе ссылки и стили строились бы как http://. Снаружи контейнер app недоступен.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

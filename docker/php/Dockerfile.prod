@@ -1,0 +1,34 @@
+# Боевой образ КардиоКП: код и зависимости внутри образа, opcache без проверки файлов.
+FROM php:8.4-fpm-bookworm AS base
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        git unzip curl ca-certificates \
+        libpq-dev libicu-dev libzip-dev \
+        poppler-utils tesseract-ocr tesseract-ocr-rus \
+    && docker-php-ext-install -j"$(nproc)" pdo_pgsql pgsql intl zip pcntl bcmath opcache \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && rm -rf /var/lib/apt/lists/* /tmp/pear
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY docker/php/php.prod.ini /usr/local/etc/php/conf.d/zz-cardio.ini
+
+WORKDIR /var/www/html
+
+# Сначала только зависимости — этот слой кэшируется, пока не меняется composer.lock.
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --no-scripts --no-autoloader --prefer-dist
+
+COPY . .
+RUN composer dump-autoload --no-dev --optimize --classmap-authoritative \
+    && php artisan package:discover --ansi \
+    && mkdir -p storage/app storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+COPY docker/php/entrypoint.prod.sh /usr/local/bin/cardio-entrypoint
+RUN chmod +x /usr/local/bin/cardio-entrypoint
+
+USER www-data
+ENTRYPOINT ["cardio-entrypoint"]
+CMD ["php-fpm"]

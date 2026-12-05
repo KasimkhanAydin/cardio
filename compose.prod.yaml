@@ -1,0 +1,100 @@
+# Боевой запуск КардиоКП на сервере:
+#   docker compose -f compose.prod.yaml up -d --build
+# Настройки — в .env (образец: .env.production.example).
+name: cardio
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/php/Dockerfile.prod
+  image: cardio-app:prod
+  env_file: .env
+  volumes:
+    - storage:/var/www/html/storage
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_started
+    meilisearch:
+      condition: service_started
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *app
+    environment:
+      CONTAINER_ROLE: app
+
+  queue:
+    <<: *app
+    environment:
+      CONTAINER_ROLE: queue
+    command: php artisan queue:work redis --queue=scrape,default --tries=1 --timeout=3600 --sleep=3 --max-time=86400
+    depends_on:
+      - app
+
+  scheduler:
+    <<: *app
+    environment:
+      CONTAINER_ROLE: scheduler
+    command: php artisan schedule:work
+    depends_on:
+      - app
+
+  caddy:
+    build:
+      context: .
+      dockerfile: docker/caddy/Dockerfile
+    image: cardio-caddy:prod
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-cardio}
+      POSTGRES_USER: ${DB_USERNAME:-cardio}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD не задан в .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redisdata:/data
+    restart: unless-stopped
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.15
+    environment:
+      MEILI_MASTER_KEY: ${MEILISEARCH_KEY:?MEILISEARCH_KEY не задан в .env}
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meilidata:/meili_data
+    restart: unless-stopped
+
+volumes:
+  storage:
+  pgdata:
+  redisdata:
+  meilidata:
+  caddy_data:
+  caddy_config:
