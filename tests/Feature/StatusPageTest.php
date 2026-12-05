@@ -15,7 +15,7 @@ class StatusPageTest extends TestCase
         Http::fake(['*/health' => Http::response(['status' => 'available'])]);
         $this->seed();
 
-        $this->get('/')
+        $this->get('/status')
             ->assertOk()
             ->assertSee('PostgreSQL')
             ->assertSee('Meilisearch')
@@ -29,6 +29,6 @@ class StatusPageTest extends TestCase
         Http::fake(['*' => Http::response(null, 500)]);
 
         // С недоступным Meilisearch страница всё равно открывается и показывает ошибку.
-        $this->get('/')->assertOk()->assertSee('Ошибка');
+        $this->get('/status')->assertOk()->assertSee('Ошибка');
     }
 }

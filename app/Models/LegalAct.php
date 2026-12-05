@@ -32,6 +32,7 @@ class LegalAct extends Model
             'amended_at' => 'date',
             'first_seen_at' => 'datetime',
             'last_checked_at' => 'datetime',
+            'is_demo' => 'boolean',
         ];
     }
 

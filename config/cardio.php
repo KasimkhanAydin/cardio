@@ -29,4 +29,9 @@ return [
         'host' => env('MEILISEARCH_HOST', 'http://meilisearch:7700'),
     ],
 
+    /*
+    | Куда писать о найденных ошибках (ссылка «Сообщить об ошибке» в подвале).
+    */
+    'feedback_email' => env('CARDIO_FEEDBACK_EMAIL', 'feedback@example.kz'),
+
 ];
