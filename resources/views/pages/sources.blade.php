@@ -9,7 +9,7 @@
 
     <div class="table-wrap" style="margin-top:24px">
         <table class="table">
-            <thead><tr><th scope="col">Сайт</th><th scope="col">Что собирается</th><th scope="col">Последняя проверка</th><th scope="col">Статус</th></tr></thead>
+            <thead><tr><th scope="col">Сайт</th><th scope="col">Что собирается</th><th scope="col">Последняя проверка</th><th scope="col">Статус</th><th scope="col">Итог сбора</th></tr></thead>
             <tbody>
                 @foreach ($sources as $s)
                     <tr>
@@ -24,6 +24,13 @@
                                 <span class="badge {{ $cls }}">{{ $s->last_status->label() }}</span>
                             @else
                                 <span class="badge badge-off">Ещё не проверялся</span>
+                            @endif
+                        </td>
+                        <td class="muted" style="font-size:14px">
+                            @if ($run = $s->latestScrapeRun)
+                                найдено {{ $run->found }}, новых {{ $run->created }}, обновлено {{ $run->updated }}@if ($run->missing), пропало {{ $run->missing }}@endif @if ($run->failed), ошибок {{ $run->failed }}@endif
+                            @else
+                                —
                             @endif
                         </td>
                     </tr>

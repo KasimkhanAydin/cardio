@@ -166,7 +166,7 @@
                                 {{ $h['title'] }}
                             @endif
                         </span>
-                        @include('partials.status-badge', ['status' => $h['protocol']->status])
+                        @include('partials.status-badge', ['status' => $h['status']])
                     </li>
                 @endforeach
             </ol>

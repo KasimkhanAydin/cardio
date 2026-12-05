@@ -184,7 +184,8 @@ class ProtocolSearch
         match ($filters['status'] ?? 'active') {
             'all' => null,
             'expired' => $query->where('status', LegalActStatus::Expired->value),
-            default => $query->where('status', LegalActStatus::Active->value),
+            // Статус неизвестен (акт найден на профильном сайте, Әділет ещё не проверял) — тоже показываем.
+            default => $query->whereIn('status', [LegalActStatus::Active->value, LegalActStatus::Unknown->value]),
         };
 
         return $query;

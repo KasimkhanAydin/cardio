@@ -24,6 +24,8 @@ class ProtocolVersion extends Model
             'year' => 'integer',
             'approved_at' => 'date',
             'fetched_at' => 'datetime',
+            'is_archived' => 'boolean',
+            'meta' => 'array',
         ];
     }
 
@@ -35,6 +37,11 @@ class ProtocolVersion extends Model
     public function source(): BelongsTo
     {
         return $this->belongsTo(Source::class);
+    }
+
+    public function sourceItem(): BelongsTo
+    {
+        return $this->belongsTo(SourceItem::class);
     }
 
     public function isCurrent(): bool
