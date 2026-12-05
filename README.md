@@ -61,6 +61,7 @@ docker compose up -d
 | База с нуля | `make fresh` | `docker compose exec app php artisan migrate:fresh --seed` |
 | Консоль в контейнере | `make shell` | `docker compose exec app bash` |
 | Логи очереди | `make logs` | `docker compose logs -f queue scheduler` |
+| Образцы страниц источников | `make samples` | `docker compose exec app php artisan cardio:fetch-samples` |
 | Демо-данные | `make demo` / `make demo-remove` | `docker compose exec app php artisan cardio:demo [--remove]` |
 
 После изменения кода, который выполняется в фоне (сборщики), перезапустите очередь: `make restart`.
