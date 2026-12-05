@@ -3,12 +3,6 @@
 name: cardio
 
 x-app: &app
-  build:
-    context: .
-    dockerfile: docker/php/Dockerfile
-    args:
-      UID: ${UID:-1000}
-      GID: ${GID:-1000}
   image: cardio-app
   volumes:
     - ./:/var/www/html
@@ -17,23 +11,29 @@ x-app: &app
       condition: service_healthy
     redis:
       condition: service_started
-    meilisearch:
-      condition: service_started
   restart: unless-stopped
 
 services:
-  # PHP-FPM: обрабатывает запросы сайта.
+  # PHP-FPM: обрабатывает запросы сайта. Образ собирается только здесь, один раз.
   app:
     <<: *app
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
 
   # Фоновые задачи: скачивание и разбор протоколов.
   queue:
     <<: *app
+    pull_policy: never   # использует образ, собранный для app
     command: php artisan queue:work redis --queue=scrape,default --tries=3 --timeout=600 --sleep=3
 
   # Планировщик: запускает ежедневный сбор протоколов.
   scheduler:
     <<: *app
+    pull_policy: never   # использует образ, собранный для app
     command: php artisan schedule:work
 
   nginx:

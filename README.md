@@ -32,15 +32,16 @@ make install   # .env, сборка образа, composer install, ключ, м
 
 ```bash
 cp .env.example .env
-docker compose up -d --build
+docker compose build app
+docker compose up -d app nginx postgres redis
 docker compose exec app composer install
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate --seed
-docker compose restart queue scheduler
+docker compose up -d
 ```
 
 > Если ваш UID в WSL не 1000 (проверить: `id -u`), запускайте сборку так:
-> `UID=$(id -u) GID=$(id -g) docker compose up -d --build`
+> `UID=$(id -u) GID=$(id -g) docker compose build app`
 
 ## Повседневные команды
 

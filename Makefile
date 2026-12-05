@@ -15,7 +15,7 @@ down:        ## Остановить контейнеры
 	$(DC) down
 
 build:       ## Пересобрать образ PHP
-	$(DC) build
+	$(DC) build app
 
 restart:     ## Перезапустить очередь и планировщик (после изменений кода)
 	$(DC) restart queue scheduler
@@ -26,11 +26,12 @@ install:     ## Первая установка: .env, зависимости, �
 		cp .env.example .env; \
 		echo ".env создан из .env.example (старый сохранён в .env.backup)"; \
 	fi
-	$(DC) up -d --build
+	$(DC) build app
+	$(DC) up -d app nginx postgres redis
 	$(APP) composer install
 	$(APP) php artisan key:generate
 	$(APP) php artisan migrate --seed --force
-	$(DC) restart queue scheduler
+	$(DC) up -d
 
 migrate:     ## Применить новые миграции
 	$(APP) php artisan migrate
