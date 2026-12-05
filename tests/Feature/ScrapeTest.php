@@ -79,7 +79,8 @@ class ScrapeTest extends TestCase
                 return Http::response('<div class="entry-content"><h1>'.$m[1].'</h1><p>Одобрено Объединенной комиссией от «1» марта 2018 года Протокол №7</p><p>Категория пациентов: взрослые.</p><p>I25.1 текст</p></div>');
             }
 
-            return Http::response('not found', 404);
+            // Чужие адреса (например, emdel.kz) — пропускаем к следующей подмене в тесте.
+            return str_contains($url, 'endovascular.kz') ? Http::response('not found', 404) : null;
         });
     }
 
