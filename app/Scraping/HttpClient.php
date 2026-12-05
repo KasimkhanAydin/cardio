@@ -19,13 +19,18 @@ class HttpClient
     {
         $this->pause();
 
+        // Параметры — прямо в адрес: так полный запрос виден в ошибках и журнале.
+        if ($query !== []) {
+            $url .= (str_contains($url, '?') ? '&' : '?').http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+        }
+
         $response = Http::withHeaders([
             'User-Agent' => config('cardio.scrape.user_agent'),
             'Accept-Language' => 'ru,kk;q=0.8,en;q=0.5',
         ])
             ->timeout(config('cardio.scrape.timeout', 60))
             ->retry(3, 2000, fn ($e) => $e instanceof ConnectionException, throw: false)
-            ->get($url, $query);
+            ->get($url);
 
         if (! $response->successful()) {
             throw new RuntimeException("HTTP {$response->status()} при запросе {$url}");
