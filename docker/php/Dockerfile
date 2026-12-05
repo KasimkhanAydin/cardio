@@ -1,5 +1,5 @@
 # PHP-FPM для КардиоКП: Laravel + PostgreSQL + Redis + чтение PDF (poppler).
-FROM php:8.3-fpm-bookworm
+FROM php:8.4-fpm-bookworm
 
 # UID/GID пользователя WSL, чтобы файлы, созданные в контейнере
 # (кэш, логи, vendor), принадлежали вам, а не root.

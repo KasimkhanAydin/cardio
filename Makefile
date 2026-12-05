@@ -24,7 +24,7 @@ install:     ## Первая установка: .env, зависимости, �
 	@if [ ! -f .env ] || ! grep -q '^DB_CONNECTION=pgsql' .env; then \
 		[ -f .env ] && cp .env .env.backup; \
 		cp .env.example .env; \
-		echo ".env создан из .env.example (старый сохранён в .env.backup)"; \
+		echo ".env создан из .env.example"; \
 	fi
 	$(DC) build app
 	$(DC) up -d app nginx postgres redis
