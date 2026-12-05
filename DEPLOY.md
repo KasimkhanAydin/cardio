@@ -32,7 +32,7 @@ HTTPS-сертификат Let's Encrypt выпускается и продле�
 cd /opt/cardio && docker compose -f compose.prod.yaml exec queue php artisan cardio:scrape --sync
 ```
 
-Дальше сбор идёт сам каждую ночь в 03:00 (по UTC — настройка `CARDIO_SCRAPE_AT`).
+Дальше сбор идёт сам каждую ночь в 03:00 по Алматы (настройка `CARDIO_SCRAPE_AT`).
 
 ## Обновление после изменений в коде
 
