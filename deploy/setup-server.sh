@@ -21,6 +21,16 @@ ufw allow 443/tcp
 ufw allow 443/udp
 ufw --force enable
 
+# На маленьком сервере (меньше 3 ГБ памяти) добавляем файл подкачки 2 ГБ — страховка от нехватки памяти
+# при сборке образа и распознавании сканов.
+MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+if [ "$MEM_MB" -lt 3000 ] && ! swapon --show | grep -q .; then
+    echo "   Памяти ${MEM_MB} МБ — создаю подкачку 2 ГБ"
+    fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+    grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+    sysctl -w vm.swappiness=10 >/dev/null && echo 'vm.swappiness=10' > /etc/sysctl.d/99-cardio.conf
+fi
+
 echo "== 2/6 Docker"
 if ! command -v docker >/dev/null; then
     install -m 0755 -d /etc/apt/keyrings
