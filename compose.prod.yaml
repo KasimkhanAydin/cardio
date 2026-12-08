@@ -87,6 +87,7 @@ services:
       MEILI_MASTER_KEY: ${MEILISEARCH_KEY:?MEILISEARCH_KEY не задан в .env}
       MEILI_ENV: production
       MEILI_NO_ANALYTICS: "true"
+      MEILI_MAX_INDEXING_MEMORY: 256Mb   # индекс маленький (сотни протоколов) — хватит и на сервере с 2 ГБ
     volumes:
       - meilidata:/meili_data
     restart: unless-stopped
